@@ -1,0 +1,61 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  BUYER
+  SELLER
+}
+
+enum TrackingStatus {
+  ORDER_CREATED
+  PAYMENT_DEPOSITED
+  SHIPPED
+  DELIVERY_CONFIRMED
+}
+
+model User {
+  id             String   @id @default(cuid())
+  email          String   @unique
+  passwordHash   String
+  role           Role
+  walletAddress  String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  ordersAsSeller Order[]  @relation("SellerOrders")
+}
+
+model Order {
+  id                 String     @id @default(cuid())
+  name               String
+  description        String
+  priceWei           String
+  sellerId           String
+  seller             User       @relation("SellerOrders", fields: [sellerId], references: [id])
+  // NOTE: orderCounter() in the contract starts from 1 for each deployment,
+  // so blockchainOrderId must be unique per contract instance.
+  blockchainOrderId  String
+  contractAddress    String?
+  depositTxHash      String?
+  shipTxHash         String?
+  confirmTxHash      String?
+  createdAt          DateTime   @default(now())
+  updatedAt          DateTime   @updatedAt
+  trackingEvents     Tracking[]
+}
+
+model Tracking {
+  id        String          @id @default(cuid())
+  orderId   String
+  order     Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  status    TrackingStatus
+  message   String
+  timestamp DateTime        @default(now())
+
+  @@index([orderId])
+}

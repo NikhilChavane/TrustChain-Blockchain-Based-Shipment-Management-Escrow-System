@@ -1,0 +1,17 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  @apply bg-slate-50 text-slate-900 font-display min-h-screen;
+}
+
+@layer utilities {
+  .timeline-line {
+    @apply absolute left-[11px] top-2 bottom-0 w-0.5 bg-gradient-to-b from-trust-400 to-trust-200;
+  }
+}
